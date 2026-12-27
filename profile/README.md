@@ -1,65 +1,44 @@
 <h1 align="center">Api-Wrappers</h1>
 
 <p align="center">
-  Type-safe TypeScript SDKs for media, anime, gaming, and entertainment APIs.
+  Type-safe TypeScript clients for anime, movie, TV, and game data.
 </p>
 
-<p align="center">
-  <a href="https://github.com/Api-Wrappers/anilist-wrapper/stargazers"><img alt="AniList stars" src="https://img.shields.io/github/stars/Api-Wrappers/anilist-wrapper?label=AniList&style=flat"></a>
-  <a href="https://github.com/Api-Wrappers/tmdb-wrapper/stargazers"><img alt="TMDB stars" src="https://img.shields.io/github/stars/Api-Wrappers/tmdb-wrapper?label=TMDB&style=flat"></a>
-  <a href="https://github.com/Api-Wrappers/igdb-wrapper/stargazers"><img alt="IGDB stars" src="https://img.shields.io/github/stars/Api-Wrappers/igdb-wrapper?label=IGDB&style=flat"></a>
-</p>
-
-Api-Wrappers builds focused TypeScript clients for APIs developers regularly reach for when building anime trackers, movie apps, game databases, and similar projects.
-
-The wrappers aim to remove repetitive integration work without hiding the upstream API. You still get the provider's domain model, plus typed methods, auth helpers, pagination, retries, structured errors, and low-level escape hatches where they make sense.
-
-## Start Here
-
-| Package | Use it for | Install |
+| Package | What you get | Install |
 | --- | --- | --- |
-| [`@api-wrappers/anilist-wrapper`](https://github.com/Api-Wrappers/anilist-wrapper) | Anime, manga, characters, staff, users, media lists, and raw AniList GraphQL | `bun add @api-wrappers/anilist-wrapper` |
-| [`@api-wrappers/tmdb-wrapper`](https://github.com/Api-Wrappers/tmdb-wrapper) | Movies, TV, people, search, discover, images, watch providers, sessions, and accounts | `bun add @api-wrappers/tmdb-wrapper` |
-| [`@api-wrappers/igdb-wrapper`](https://github.com/Api-Wrappers/igdb-wrapper) | Game metadata, typed APICalypse queries, Twitch auth, pagination, and images | `bun add @api-wrappers/igdb-wrapper` |
-| [`@api-wrappers/api-core`](https://github.com/Api-Wrappers/api-core) | Shared HTTP runtime for building API clients with retries, plugins, auth, caching, and GraphQL helpers | `bun add @api-wrappers/api-core` |
+| [**anilist-wrapper**](https://github.com/Api-Wrappers/anilist-wrapper) | Anime, manga, characters, and user lists from AniList | `npm i @api-wrappers/anilist-wrapper` |
+| [**tmdb-wrapper**](https://github.com/Api-Wrappers/tmdb-wrapper) | Movies, TV shows, people, images, and watch providers from TMDB | `npm i @api-wrappers/tmdb-wrapper` |
+| [**igdb-wrapper**](https://github.com/Api-Wrappers/igdb-wrapper) | Games, platforms, companies, and release dates from IGDB | `npm i @api-wrappers/igdb-wrapper` |
+| [**api-core**](https://github.com/Api-Wrappers/api-core) | The HTTP runtime under all three, for building your own client | `npm i @api-wrappers/api-core` |
 
-npm, pnpm, and Yarn can be used instead of Bun where the package runtime supports them.
+```ts
+import { AniList } from "@api-wrappers/anilist-wrapper";
+import { IGDBClient } from "@api-wrappers/igdb-wrapper";
+import { TMDB } from "@api-wrappers/tmdb-wrapper";
 
-## Useful Combinations
+const anilist = new AniList();
+const { Media } = await anilist.anime.getAnimeById(16498);
 
-**Movie or TV app**
+const tmdb = new TMDB(process.env.TMDB_ACCESS_TOKEN!);
+const movie = await tmdb.movies.details(550, { append: ["credits"] });
 
-Use [`tmdb-wrapper`](https://github.com/Api-Wrappers/tmdb-wrapper) for metadata, artwork, search, discovery, watch-provider data, and account ratings and lists.
+const igdb = new IGDBClient({
+  clientId: process.env.TWITCH_CLIENT_ID!,
+  clientSecret: process.env.TWITCH_CLIENT_SECRET!,
+});
+const game = await igdb.games.findBySlug("elden-ring", { fields: ["name", "cover.image_id"] });
+```
 
-**Anime or manga app**
+All three clients:
 
-Use [`anilist-wrapper`](https://github.com/Api-Wrappers/anilist-wrapper) for media discovery, characters, staff, user lists, list mutations, generated GraphQL types, and custom GraphQL operations.
+- give results the exact type of the fields or extras you asked for
+- stay within the API's rate limit, and retry failed reads
+- throw typed errors with the API's own explanation
+- let you send a raw request for anything not covered
+- run on Node.js 22 or newer, and Bun
+- ship docs, examples, and an `llms.txt` for AI coding tools
 
-**Game database or discovery app**
+## More
 
-Use [`igdb-wrapper`](https://github.com/Api-Wrappers/igdb-wrapper) for typed IGDB queries, filters, pagination, Twitch authentication, and image helpers.
-
-**Building another API client**
-
-Use [`api-core`](https://github.com/Api-Wrappers/api-core) instead of rebuilding request execution, retries, timeouts, auth plugins, rate-limit handling, structured errors, GraphQL requests, and transport hooks.
-
-## What You Get
-
-- TypeScript-first request and response types
-- Provider-specific APIs instead of one generic abstraction
-- Auth, pagination, retries, timeouts, and structured errors where needed
-- ESM/CJS packaging across the SDKs
-- Raw request or GraphQL escape hatches for API features the wrapper has not modeled yet
-- Runnable examples and contribution guides in the package repositories
-
-## Find More SDKs
-
-[`awesome-api-wrappers`](https://github.com/Api-Wrappers/awesome-api-wrappers) is our curated list of API wrappers and SDKs across TypeScript, Python, Go, Rust, and other ecosystems. It includes both official and community-maintained projects and is open to contributions.
-
-## Contributing
-
-Issues and pull requests are welcome. Good contributions include endpoint coverage, stronger types, practical examples, upstream API compatibility fixes, documentation improvements, and additions to the curated wrapper list.
-
-Pick the package closest to what you want to work on and check its `CONTRIBUTING.md` first.
-
-If one of these packages saves you time, starring its repository helps other developers find it.
+- [awesome-api-wrappers](https://github.com/Api-Wrappers/awesome-api-wrappers) is our list of good API clients in any language. Additions are welcome.
+- Found a bug or missing something? Open an issue in the package's repository. Each has a `CONTRIBUTING.md`.
